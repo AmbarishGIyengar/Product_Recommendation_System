@@ -9,7 +9,7 @@ CRUD operations for products and users
 
 Purchase recording for users buying products
 
-Simple recommendation logic that suggests products a user has not purchased
+Recommendations ranked by what users with overlapping purchases bought (simple collaborative filtering)
 
 Data validation and serialization with Pydantic models
 
@@ -34,7 +34,7 @@ source venv/bin/activate # Linux/macOS
 Install dependencies:
 
 bash
-pip install fastapi uvicorn sqlalchemy pydantic
+pip install -r requirements.txt
 Run the FastAPI server:
 
 bash
@@ -75,14 +75,20 @@ json
 }
 Get Recommendations
 GET /recommendations/{user_id}
-Returns products not purchased by the specified user.
+Returns in-stock products the user hasn't bought, best match first. Unknown users get a 404.
 
 Recommendation Logic
-The system recommends products by excluding those the user has already purchased.
-It queries purchase history and filters out purchased items from the product list, returning only new products.
+1. Find similar users: anyone who bought at least one product this user bought.
+2. Rank the products this user hasn't bought by how many similar users bought them.
+3. Break ties by how many users bought the product overall, so a new user sees the most popular items.
+4. Leave out products that are out of stock.
+
+Tests
+bash
+pytest
 
 Next Steps & Improvements
-Enhance recommendation algorithm with collaborative filtering or content-based filtering
+Weight similar users by how much their purchases overlap, or add content-based filtering
 
 Add user authentication and authorization
 
@@ -96,7 +102,7 @@ Use production-grade database like PostgreSQL
 
 Add pagination, filtering, and sorting to API endpoints
 
-Include API testing and CI/CD pipelines
+Add a CI/CD pipeline
 
 Containerize using Docker and deploy to cloud platforms
 
